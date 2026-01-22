@@ -54,7 +54,7 @@ export default function LandingPage() {
                 MASUK
               </Button>
             </Link>
-            <Link href="/login">
+            <Link href="/register">
               <Button className="bg-gradient-to-r from-gold to-yellow-600 text-black font-black hover:opacity-90 shadow-lg shadow-gold/20 animate-pulse">
                 DAFTAR
               </Button>

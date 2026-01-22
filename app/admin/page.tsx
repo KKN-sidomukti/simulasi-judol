@@ -12,7 +12,7 @@ import {
     GameStats
 } from '@/lib/game-store'
 import { Button } from '@/components/ui/button'
-import { ArrowLeft, Settings, BarChart3, AlertTriangle, RotateCcw, LogOut, UserCog } from 'lucide-react'
+import { ArrowLeft, Settings, BarChart3, AlertTriangle, RotateCcw, LogOut, UserCog, Trophy } from 'lucide-react'
 
 export default function AdminDashboard() {
     const router = useRouter()
@@ -48,6 +48,49 @@ export default function AdminDashboard() {
         import('@/lib/game-store').then(mod => {
             mod.setUserWinRate(userId, rate)
             loadUsers() // Reload to reflect changes
+        })
+    }
+
+    const handleUserForceLossChange = (userId: string, count: number | undefined) => {
+        import('@/lib/game-store').then(mod => {
+            mod.setUserForceLossOverride(userId, count)
+            loadUsers() // Reload to reflect changes
+        })
+    }
+
+    const handleToggleWinRateOverride = (userId: string, enabled: boolean) => {
+        import('@/lib/game-store').then(mod => {
+            if (enabled) {
+                // Enable override with current global value
+                const user = users.find(u => u.id === userId)
+                const currentValue = user?.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate
+                mod.setUserWinRate(userId, currentValue)
+            } else {
+                // Disable override
+                mod.setUserWinRate(userId, undefined)
+            }
+            loadUsers()
+        })
+    }
+
+    const handleToggleForceLossOverride = (userId: string, enabled: boolean) => {
+        import('@/lib/game-store').then(mod => {
+            if (enabled) {
+                // Enable override with current global value
+                mod.setUserForceLossOverride(userId, settings.forceLossAfterWins)
+            } else {
+                // Disable override
+                mod.setUserForceLossOverride(userId, undefined)
+            }
+            loadUsers()
+        })
+    }
+
+    const handleResetAllOverrides = (userId: string) => {
+        import('@/lib/game-store').then(mod => {
+            mod.setUserWinRate(userId, undefined)
+            mod.setUserForceLossOverride(userId, undefined)
+            loadUsers()
         })
     }
 
@@ -282,19 +325,8 @@ export default function AdminDashboard() {
                         </div>
                     </div>
 
-                    {/* Educational Warning */}
-                    <div className="mt-6 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                        <div className="flex items-start gap-2">
-                            <AlertTriangle className="w-5 h-5 text-yellow-400 mt-0.5" />
-                            <div>
-                                <h4 className="font-semibold text-yellow-400">Peringatan Edukasi</h4>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    Kontrol ini menunjukkan betapa mudahnya operator judi online memanipulasi hasil permainan.
-                                    Dalam realita, pemain tidak memiliki akses ke pengaturan ini dan tidak tahu bahwa mereka sedang ditipu.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+
+
                 </div>
 
                 {/* Specific User Management */}
@@ -307,70 +339,146 @@ export default function AdminDashboard() {
 
                     <div className="bg-background/30 rounded-lg border border-border overflow-hidden">
                         <div className="grid grid-cols-12 gap-4 p-4 border-b border-border bg-muted/20 text-xs font-semibold text-muted-foreground">
-                            <div className="col-span-4 md:col-span-3">User info</div>
-                            <div className="col-span-3 md:col-span-2 text-center">Tipe</div>
-                            <div className="col-span-5 md:col-span-5">Win Rate Override</div>
-                            <div className="col-span-12 md:col-span-2 text-right">Aksi</div>
+                            <div className="col-span-3 md:col-span-2">User Info</div>
+                            <div className="col-span-2 md:col-span-1 text-center">Tipe</div>
+                            <div className="col-span-7 md:col-span-6">Kontrol Custom</div>
+                            <div className="col-span-12 md:col-span-3 text-right">Aksi</div>
                         </div>
 
-                        <div className="max-h-[300px] overflow-y-auto">
+                        <div className="max-h-[400px] overflow-y-auto">
                             {users.length === 0 ? (
                                 <div className="p-8 text-center text-muted-foreground text-sm">
                                     Belum ada user yang terdaftar
                                 </div>
                             ) : (
-                                users.map(user => (
-                                    <div key={user.id} className="grid grid-cols-12 gap-4 p-4 border-b border-border/50 items-center hover:bg-muted/10 transition-colors">
-                                        <div className="col-span-4 md:col-span-3">
-                                            <div className="font-semibold text-sm truncate">{user.username}</div>
-                                            <div className="text-[10px] text-muted-foreground truncate font-mono">{user.id}</div>
-                                        </div>
-                                        <div className="col-span-3 md:col-span-2 text-center">
-                                            {user.isInfluencer ? (
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-gold/20 text-gold border border-gold/30">
-                                                    Influencer
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground border border-border">
-                                                    Regular
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="col-span-5 md:col-span-5">
-                                            <div className="flex items-center gap-3">
-                                                <input
-                                                    type="range"
-                                                    min="0"
-                                                    max="100"
-                                                    // If undefined, value is -1 (visually distinctive) or defaults to global
-                                                    value={user.winRateOverride ?? (user.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate)}
-                                                    onChange={(e) => handleUserWinRateChange(user.id, parseInt(e.target.value))}
-                                                    className={`w-full h-1.5 rounded-lg appearance-none cursor-pointer ${user.winRateOverride !== undefined ? 'bg-blue-500/20 accent-blue-500' : 'bg-muted accent-muted-foreground opacity-50'
-                                                        }`}
-                                                />
-                                                <div className="w-12 text-right font-mono text-sm">
-                                                    {user.winRateOverride !== undefined ? (
-                                                        <span className="text-blue-400 font-bold">{user.winRateOverride}%</span>
-                                                    ) : (
-                                                        <span className="text-muted-foreground italic text-xs">Auto</span>
-                                                    )}
+                                users.map(user => {
+                                    const hasWinRateOverride = user.winRateOverride !== undefined
+                                    const hasForceLossOverride = user.forceLossAfterWinsOverride !== undefined
+                                    const hasAnyOverride = hasWinRateOverride || hasForceLossOverride
+
+                                    return (
+                                        <div
+                                            key={user.id}
+                                            className={`grid grid-cols-12 gap-4 p-4 border-b border-border/50 items-start hover:bg-muted/10 transition-colors ${hasAnyOverride ? 'bg-blue-500/5' : ''
+                                                }`}
+                                        >
+                                            <div className="col-span-3 md:col-span-2">
+                                                <div className="font-semibold text-sm truncate">{user.username}</div>
+                                                <div className="text-[10px] text-muted-foreground truncate font-mono">{user.id}</div>
+                                            </div>
+                                            <div className="col-span-2 md:col-span-1 text-center">
+                                                {user.isInfluencer ? (
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-gold/20 text-gold border border-gold/30">
+                                                        Influencer
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground border border-border">
+                                                        Regular
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="col-span-7 md:col-span-6 space-y-4">
+                                                {/* Win Rate Override Section */}
+                                                <div className={`p-3 rounded-lg border ${hasWinRateOverride
+                                                        ? 'border-blue-500/50 bg-blue-500/10'
+                                                        : 'border-border/50 bg-background/30'
+                                                    }`}>
+                                                    <div className="flex items-center justify-between mb-2">
+                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={hasWinRateOverride}
+                                                                onChange={(e) => handleToggleWinRateOverride(user.id, e.target.checked)}
+                                                                className="w-3 h-3 rounded accent-blue-500"
+                                                            />
+                                                            <span className="text-xs font-medium">
+                                                                Custom Win Rate
+                                                            </span>
+                                                        </label>
+                                                        <div className="flex items-center gap-2">
+                                                            {hasWinRateOverride ? (
+                                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                                                                    CUSTOM: {user.winRateOverride}%
+                                                                </span>
+                                                            ) : (
+                                                                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-muted/50 text-muted-foreground border border-border">
+                                                                    AUTO: {user.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate}%
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <input
+                                                        type="range"
+                                                        min="0"
+                                                        max="100"
+                                                        disabled={!hasWinRateOverride}
+                                                        value={user.winRateOverride ?? (user.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate)}
+                                                        onChange={(e) => handleUserWinRateChange(user.id, parseInt(e.target.value))}
+                                                        className={`w-full h-2 rounded-lg appearance-none cursor-pointer transition-opacity ${hasWinRateOverride
+                                                                ? 'accent-blue-500 opacity-100'
+                                                                : 'accent-muted-foreground opacity-40 cursor-not-allowed'
+                                                            }`}
+                                                    />
+                                                </div>
+
+                                                {/* Force Loss Override Section */}
+                                                <div className={`p-3 rounded-lg border ${hasForceLossOverride
+                                                        ? 'border-red-500/50 bg-red-500/10'
+                                                        : 'border-border/50 bg-background/30'
+                                                    }`}>
+                                                    <div className="flex items-center justify-between mb-2">
+                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={hasForceLossOverride}
+                                                                onChange={(e) => handleToggleForceLossOverride(user.id, e.target.checked)}
+                                                                className="w-3 h-3 rounded accent-red-500"
+                                                            />
+                                                            <span className="text-xs font-medium">
+                                                                Custom Force Loss
+                                                            </span>
+                                                        </label>
+                                                        <div className="flex items-center gap-2">
+                                                            {hasForceLossOverride ? (
+                                                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-400 border border-red-500/30">
+                                                                    CUSTOM: {user.forceLossAfterWinsOverride}x
+                                                                </span>
+                                                            ) : (
+                                                                <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-muted/50 text-muted-foreground border border-border">
+                                                                    AUTO: {settings.forceLossAfterWins}x
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                    <input
+                                                        type="range"
+                                                        min="1"
+                                                        max="10"
+                                                        disabled={!hasForceLossOverride}
+                                                        value={user.forceLossAfterWinsOverride ?? settings.forceLossAfterWins}
+                                                        onChange={(e) => handleUserForceLossChange(user.id, parseInt(e.target.value))}
+                                                        className={`w-full h-2 rounded-lg appearance-none cursor-pointer transition-opacity ${hasForceLossOverride
+                                                                ? 'accent-red-500 opacity-100'
+                                                                : 'accent-muted-foreground opacity-40 cursor-not-allowed'
+                                                            }`}
+                                                    />
                                                 </div>
                                             </div>
+                                            <div className="col-span-12 md:col-span-3 text-right flex flex-col gap-2 items-end justify-center">
+                                                {hasAnyOverride && (
+                                                    <Button
+                                                        variant="outline"
+                                                        onClick={() => handleResetAllOverrides(user.id)}
+                                                        className="h-7 px-3 text-xs border-destructive/30 text-destructive hover:bg-destructive/10"
+                                                    >
+                                                        <RotateCcw className="w-3 h-3 mr-1" />
+                                                        Reset Semua
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </div>
-                                        <div className="col-span-12 md:col-span-2 text-right">
-                                            {user.winRateOverride !== undefined && (
-                                                <Button
-                                                    variant="ghost"
-                                                    onClick={() => handleUserWinRateChange(user.id, undefined)}
-                                                    className="h-6 px-2 text-[10px] text-muted-foreground hover:text-destructive"
-                                                >
-                                                    <RotateCcw className="w-3 h-3 mr-1" />
-                                                    Reset
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))
+                                    )
+                                })
                             )}
                         </div>
                     </div>

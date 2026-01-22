@@ -10,6 +10,7 @@ export interface User {
   totalLosses: number
   gamesPlayed: number
   winRateOverride?: number // Optional override for specific user win rate (0-100)
+  forceLossAfterWinsOverride?: number // Optional override for force loss threshold
 }
 
 export interface GameSettings {
@@ -144,15 +145,48 @@ export function setUserWinRate(userId: string, rate: number | undefined): void {
   }
 }
 
+export function setUserForceLossOverride(userId: string, count: number | undefined): void {
+  const users = getAllUsers()
+  const index = users.findIndex(u => u.id === userId)
+  if (index >= 0) {
+    if (count !== undefined) {
+      count = Math.max(1, count)
+    }
+    users[index].forceLossAfterWinsOverride = count
+    setToStorage(STORAGE_KEYS.users, users)
+
+    // Update current user if it's the same person
+    const currentUser = getCurrentUser()
+    if (currentUser?.id === userId) {
+      setCurrentUser(users[index])
+    }
+  }
+}
+
 export function updateUser(user: User): void {
   const users = getAllUsers()
   const index = users.findIndex(u => u.id === user.id)
   if (index >= 0) {
-    users[index] = user
+    // CRITICAL: Preserve winRateOverride and forceLossAfterWinsOverride from stored user
+    // These are set by admin and should NOT be overwritten by play page
+    const storedUser = users[index]
+    const updatedUser = {
+      ...user,
+      winRateOverride: storedUser.winRateOverride,
+      forceLossAfterWinsOverride: storedUser.forceLossAfterWinsOverride
+    }
+    users[index] = updatedUser
     setToStorage(STORAGE_KEYS.users, users)
   }
   if (getCurrentUser()?.id === user.id) {
-    setCurrentUser(user)
+    // Also preserve overrides when updating currentUser
+    const storedUsers = getAllUsers()
+    const freshUser = storedUsers.find(u => u.id === user.id)
+    if (freshUser) {
+      setCurrentUser(freshUser)
+    } else {
+      setCurrentUser(user)
+    }
   }
 }
 
@@ -242,13 +276,18 @@ export function calculateGameResult(user: User, betAmount: number): {
   const settings = getSettings()
   const consecutiveWins = getConsecutiveWins()
 
+  // CRITICAL: Get fresh user data from localStorage to ensure overrides are applied
+  // The user parameter from play page might have stale data
+  const freshUsers = getAllUsers()
+  const freshUser = freshUsers.find(u => u.id === user.id) || user
+
   // Symbol types for Gates of Olympus style
   const symbols = ['crown', 'ring', 'red_gem', 'blue_gem', 'green_gem', 'purple_gem', 'chalice']
 
   let shouldWin = false
 
   if (settings.manipulationMode) {
-    if (user.isInfluencer) {
+    if (freshUser.isInfluencer) {
       // Influencer win rate - 100% means guaranteed win
       if (settings.influencerWinRate >= 100) {
         shouldWin = true
@@ -257,7 +296,10 @@ export function calculateGameResult(user: User, betAmount: number): {
       }
     } else {
       // Regular user - check for forced loss FIRST
-      if (consecutiveWins >= settings.forceLossAfterWins) {
+      // Use user override if available, otherwise global setting
+      const effectiveForceLossLimit = freshUser.forceLossAfterWinsOverride ?? settings.forceLossAfterWins
+
+      if (consecutiveWins >= effectiveForceLossLimit) {
         shouldWin = false
         setConsecutiveWins(0)
       } else {
@@ -265,8 +307,8 @@ export function calculateGameResult(user: User, betAmount: number): {
         let currentWinRate = settings.regularUserWinRate
 
         // Check if user has specific win rate override
-        if (user.winRateOverride !== undefined && user.winRateOverride >= 0) {
-          currentWinRate = user.winRateOverride
+        if (freshUser.winRateOverride !== undefined && freshUser.winRateOverride >= 0) {
+          currentWinRate = freshUser.winRateOverride
         }
 
         if (currentWinRate >= 100) {
@@ -291,7 +333,7 @@ export function calculateGameResult(user: User, betAmount: number): {
   if (shouldWin) {
     // Generate winning result - the slot machine component handles visual
     const winType = Math.random()
-    if (user.isInfluencer) {
+    if (freshUser.isInfluencer) {
       // Influencers get bigger wins (but more realistic)
       if (winType < 0.2) {
         // MEGA WIN - big multiplier
@@ -321,7 +363,7 @@ export function calculateGameResult(user: User, betAmount: number): {
     const winSymbol = symbols[Math.floor(Math.random() * 3)] // Premium symbols
     resultSymbols = Array(8).fill(winSymbol) // 8 matching for win
 
-    if (!user.isInfluencer) {
+    if (!freshUser.isInfluencer) {
       setConsecutiveWins(consecutiveWins + 1)
     }
   } else {
@@ -330,7 +372,7 @@ export function calculateGameResult(user: User, betAmount: number): {
     const randomSymbol = symbols[Math.floor(Math.random() * symbols.length)]
     resultSymbols = Array(Math.floor(Math.random() * 2) + 6).fill(randomSymbol) // 6-7 (just under 8)
 
-    if (!user.isInfluencer) {
+    if (!freshUser.isInfluencer) {
       setConsecutiveWins(0)
     }
   }
