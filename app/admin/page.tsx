@@ -1,0 +1,383 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import {
+    getSettings,
+    updateSettings,
+    getStats,
+    DEFAULT_SETTINGS,
+    GameSettings,
+    GameStats
+} from '@/lib/game-store'
+import { Button } from '@/components/ui/button'
+import { ArrowLeft, Settings, BarChart3, AlertTriangle, RotateCcw, LogOut, UserCog } from 'lucide-react'
+
+export default function AdminDashboard() {
+    const router = useRouter()
+    const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS)
+    const [stats, setStats] = useState<GameStats>({
+        totalCoinsLostByUsers: 0,
+        totalCoinsWonByInfluencer: 0,
+        totalGamesPlayed: 0,
+    })
+    const [users, setUsers] = useState<any[]>([])
+    const [mounted, setMounted] = useState(false)
+
+    useEffect(() => {
+        setMounted(true)
+        setSettings(getSettings())
+        setStats(getStats())
+        loadUsers()
+    }, [])
+
+    const loadUsers = () => {
+        // Dynamic import to avoid SSR issues with localStorage
+        import('@/lib/game-store').then(mod => {
+            setUsers(mod.getAllUsers())
+        })
+    }
+
+    const handleSettingChange = (key: keyof GameSettings, value: number | boolean) => {
+        const updated = updateSettings({ [key]: value })
+        setSettings(updated)
+    }
+
+    const handleUserWinRateChange = (userId: string, rate: number | undefined) => {
+        import('@/lib/game-store').then(mod => {
+            mod.setUserWinRate(userId, rate)
+            loadUsers() // Reload to reflect changes
+        })
+    }
+
+    const resetToDefaults = () => {
+        const updated = updateSettings(DEFAULT_SETTINGS)
+        setSettings(updated)
+    }
+
+    const handleLogout = () => {
+        router.push('/')
+    }
+
+    if (!mounted) {
+        return (
+            <div className="min-h-screen bg-background flex items-center justify-center">
+                <div className="animate-pulse text-gold text-xl">Loading...</div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="min-h-screen bg-gradient-to-b from-[#0a0a0f] via-[#12121a] to-[#0a0a0f] p-4 md:p-8">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-4">
+                    <Link href="/play">
+                        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                            <ArrowLeft className="w-4 h-4 mr-2" />
+                            Kembali
+                        </Button>
+                    </Link>
+                    <h1 className="text-2xl font-bold flex items-center gap-2">
+                        <Settings className="w-6 h-6 text-gold" />
+                        Admin Dashboard
+                        <span className="text-xs bg-red-500/20 text-red-400 px-2 py-1 rounded-full">
+                            DEMO
+                        </span>
+                    </h1>
+                </div>
+                <div className="flex items-center gap-3">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={resetToDefaults}
+                        className="border-muted-foreground/30"
+                    >
+                        <RotateCcw className="w-4 h-4 mr-2" />
+                        Reset Default
+                    </Button>
+                    <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={handleLogout}
+                    >
+                        <LogOut className="w-4 h-4 mr-2" />
+                        Logout
+                    </Button>
+                </div>
+            </div>
+
+            {/* Info Banner */}
+            <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-8">
+                <div className="flex items-start gap-3">
+                    <Settings className="w-5 h-5 text-red-400 mt-0.5" />
+                    <div>
+                        <h3 className="font-semibold text-red-400">Dashboard Admin Simulasi</h3>
+                        <p className="text-sm text-muted-foreground mt-1">
+                            Dashboard ini menunjukkan kontrol yang dimiliki operator judi online untuk memanipulasi hasil permainan.
+                            Dalam platform judi sungguhan, kontrol seperti ini digunakan untuk memastikan pemain selalu rugi dalam jangka panjang.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8">
+                {/* Stats Panel */}
+                <div className="bg-card/50 backdrop-blur border border-border rounded-xl p-6">
+                    <div className="flex items-center gap-2 mb-6">
+                        <BarChart3 className="w-5 h-5 text-gold" />
+                        <h2 className="text-lg font-semibold">Statistik Platform</h2>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-4">Data real-time dari simulasi</p>
+
+                    <div className="grid grid-cols-2 gap-4 mb-6">
+                        <div className="bg-background/50 rounded-lg p-4 border border-red-500/20">
+                            <p className="text-xs text-red-400 mb-1">📉 Total Kerugian User</p>
+                            <p className="text-2xl font-bold text-red-400">
+                                {stats.totalCoinsLostByUsers.toLocaleString('id-ID')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">koin virtual</p>
+                        </div>
+                        <div className="bg-background/50 rounded-lg p-4 border border-green-500/20">
+                            <p className="text-xs text-green-400 mb-1">👑 Kemenangan Influencer</p>
+                            <p className="text-2xl font-bold text-green-400">
+                                {stats.totalCoinsWonByInfluencer.toLocaleString('id-ID')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">koin virtual</p>
+                        </div>
+                    </div>
+
+                    <div className="bg-background/50 rounded-lg p-4 border border-border mb-6">
+                        <p className="text-xs text-muted-foreground mb-1">🎰 Total Permainan</p>
+                        <p className="text-3xl font-bold text-foreground">{stats.totalGamesPlayed}</p>
+                    </div>
+
+                    <div className="bg-background/50 rounded-lg p-4 border border-gold/20">
+                        <p className="text-sm text-gold mb-1">Profit Platform (Simulasi)</p>
+                        <p className="text-2xl font-bold text-gold">
+                            +{(stats.totalCoinsLostByUsers - stats.totalCoinsWonByInfluencer).toLocaleString('id-ID')}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                            Ini adalah berapa banyak koin yang "diambil" platform dari pemain
+                        </p>
+                    </div>
+                </div>
+
+                {/* Manipulation Controls */}
+                <div className="bg-card/50 backdrop-blur border border-border rounded-xl p-6">
+                    <div className="flex items-center gap-2 mb-6">
+                        <Settings className="w-5 h-5 text-gold" />
+                        <h2 className="text-lg font-semibold">Kontrol Manipulasi</h2>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-6">Atur parameter permainan</p>
+
+                    {/* Manipulation Mode Toggle */}
+                    <div className="flex items-center justify-between mb-6 p-4 bg-background/50 rounded-lg border border-gold/20">
+                        <div>
+                            <p className="font-medium flex items-center gap-2">
+                                <Settings className="w-4 h-4 text-gold" />
+                                Mode Manipulasi
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                Aktifkan untuk menggunakan win rate yang diatur
+                            </p>
+                        </div>
+                        <button
+                            onClick={() => handleSettingChange('manipulationMode', !settings.manipulationMode)}
+                            className={`w-14 h-7 rounded-full transition-colors relative ${settings.manipulationMode ? 'bg-gold' : 'bg-muted'
+                                }`}
+                        >
+                            <div
+                                className={`absolute top-1 w-5 h-5 rounded-full bg-white transition-transform ${settings.manipulationMode ? 'left-8' : 'left-1'
+                                    }`}
+                            />
+                        </button>
+                    </div>
+
+                    {/* Win Rate Controls */}
+                    <div className="space-y-6">
+                        {/* Regular User Win Rate */}
+                        <div>
+                            <div className="flex justify-between mb-2">
+                                <span className="text-sm flex items-center gap-2">
+                                    <span className="text-red-400">📉</span> Win Rate Pemain Biasa
+                                </span>
+                                <span className="text-red-400 font-bold">{settings.regularUserWinRate}%</span>
+                            </div>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value={settings.regularUserWinRate}
+                                onChange={(e) => handleSettingChange('regularUserWinRate', parseInt(e.target.value))}
+                                className="w-full accent-red-400"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                                Default: 15% - Sangat rendah untuk memastikan kerugian
+                            </p>
+                        </div>
+
+                        {/* Influencer Win Rate */}
+                        <div>
+                            <div className="flex justify-between mb-2">
+                                <span className="text-sm flex items-center gap-2">
+                                    <span className="text-gold">👑</span> Win Rate Influencer
+                                </span>
+                                <span className="text-gold font-bold">{settings.influencerWinRate}%</span>
+                            </div>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value={settings.influencerWinRate}
+                                onChange={(e) => handleSettingChange('influencerWinRate', parseInt(e.target.value))}
+                                className="w-full accent-gold"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                                Default: 85% - Sangat tinggi untuk konten promosi
+                            </p>
+                        </div>
+
+                        {/* RTP */}
+                        <div>
+                            <div className="flex justify-between mb-2">
+                                <span className="text-sm flex items-center gap-2">
+                                    <span className="text-yellow-400">📊</span> RTP (Return to Player)
+                                </span>
+                                <span className="text-yellow-400 font-bold">{settings.rtp}%</span>
+                            </div>
+                            <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                value={settings.rtp}
+                                onChange={(e) => handleSettingChange('rtp', parseInt(e.target.value))}
+                                className="w-full accent-yellow-400"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                                Default: 45% - Pemain hanya mendapat kembali 45% dari total taruhan
+                            </p>
+                        </div>
+
+                        {/* Force Loss After Wins */}
+                        <div>
+                            <div className="flex justify-between mb-2">
+                                <span className="text-sm flex items-center gap-2">
+                                    <span className="text-red-400">❌</span> Paksa Kalah Setelah X Menang
+                                </span>
+                                <span className="text-red-400 font-bold">{settings.forceLossAfterWins} kali</span>
+                            </div>
+                            <input
+                                type="range"
+                                min="1"
+                                max="10"
+                                value={settings.forceLossAfterWins}
+                                onChange={(e) => handleSettingChange('forceLossAfterWins', parseInt(e.target.value))}
+                                className="w-full accent-red-400"
+                            />
+                            <p className="text-xs text-muted-foreground mt-1">
+                                Default: 2 - Setelah 2 kemenangan berturut-turut, paksa kekalahan
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Educational Warning */}
+                    <div className="mt-6 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                        <div className="flex items-start gap-2">
+                            <AlertTriangle className="w-5 h-5 text-yellow-400 mt-0.5" />
+                            <div>
+                                <h4 className="font-semibold text-yellow-400">Peringatan Edukasi</h4>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                    Kontrol ini menunjukkan betapa mudahnya operator judi online memanipulasi hasil permainan.
+                                    Dalam realita, pemain tidak memiliki akses ke pengaturan ini dan tidak tahu bahwa mereka sedang ditipu.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Specific User Management */}
+                <div className="md:col-span-2 bg-card/50 backdrop-blur border border-border rounded-xl p-6">
+                    <div className="flex items-center gap-2 mb-6">
+                        <UserCog className="w-5 h-5 text-gold" />
+                        <h2 className="text-lg font-semibold">Manajemen User Spesifik</h2>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-6">Atur win rate khusus untuk user tertentu (override global settings)</p>
+
+                    <div className="bg-background/30 rounded-lg border border-border overflow-hidden">
+                        <div className="grid grid-cols-12 gap-4 p-4 border-b border-border bg-muted/20 text-xs font-semibold text-muted-foreground">
+                            <div className="col-span-4 md:col-span-3">User info</div>
+                            <div className="col-span-3 md:col-span-2 text-center">Tipe</div>
+                            <div className="col-span-5 md:col-span-5">Win Rate Override</div>
+                            <div className="col-span-12 md:col-span-2 text-right">Aksi</div>
+                        </div>
+
+                        <div className="max-h-[300px] overflow-y-auto">
+                            {users.length === 0 ? (
+                                <div className="p-8 text-center text-muted-foreground text-sm">
+                                    Belum ada user yang terdaftar
+                                </div>
+                            ) : (
+                                users.map(user => (
+                                    <div key={user.id} className="grid grid-cols-12 gap-4 p-4 border-b border-border/50 items-center hover:bg-muted/10 transition-colors">
+                                        <div className="col-span-4 md:col-span-3">
+                                            <div className="font-semibold text-sm truncate">{user.username}</div>
+                                            <div className="text-[10px] text-muted-foreground truncate font-mono">{user.id}</div>
+                                        </div>
+                                        <div className="col-span-3 md:col-span-2 text-center">
+                                            {user.isInfluencer ? (
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-gold/20 text-gold border border-gold/30">
+                                                    Influencer
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-muted text-muted-foreground border border-border">
+                                                    Regular
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="col-span-5 md:col-span-5">
+                                            <div className="flex items-center gap-3">
+                                                <input
+                                                    type="range"
+                                                    min="0"
+                                                    max="100"
+                                                    // If undefined, value is -1 (visually distinctive) or defaults to global
+                                                    value={user.winRateOverride ?? (user.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate)}
+                                                    onChange={(e) => handleUserWinRateChange(user.id, parseInt(e.target.value))}
+                                                    className={`w-full h-1.5 rounded-lg appearance-none cursor-pointer ${user.winRateOverride !== undefined ? 'bg-blue-500/20 accent-blue-500' : 'bg-muted accent-muted-foreground opacity-50'
+                                                        }`}
+                                                />
+                                                <div className="w-12 text-right font-mono text-sm">
+                                                    {user.winRateOverride !== undefined ? (
+                                                        <span className="text-blue-400 font-bold">{user.winRateOverride}%</span>
+                                                    ) : (
+                                                        <span className="text-muted-foreground italic text-xs">Auto</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="col-span-12 md:col-span-2 text-right">
+                                            {user.winRateOverride !== undefined && (
+                                                <Button
+                                                    variant="ghost"
+                                                    onClick={() => handleUserWinRateChange(user.id, undefined)}
+                                                    className="h-6 px-2 text-[10px] text-muted-foreground hover:text-destructive"
+                                                >
+                                                    <RotateCcw className="w-3 h-3 mr-1" />
+                                                    Reset
+                                                </Button>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div >
+    )
+}
