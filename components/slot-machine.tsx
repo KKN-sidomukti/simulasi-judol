@@ -30,7 +30,7 @@ interface Cell {
 }
 
 interface SlotMachineProps {
-  onSpin: () => { won: boolean; multiplier: number; symbols: string[] }
+  onSpin: () => { won: boolean; multiplier: number; symbols: string[]; isJackpot?: boolean }
   betAmount: number
   userCoins: number
   disabled?: boolean
@@ -54,6 +54,7 @@ export function SlotMachine({
   const [cascadeCount, setCascadeCount] = useState(0)
   const [isMuted, setIsMuted] = useState(false)
   const [showAlmostWin, setShowAlmostWin] = useState(false)
+  const [showJackpot, setShowJackpot] = useState(false)
   const spinCountRef = useRef(0)
   const shouldLoseRef = useRef(false) // Track if this spin should be a loss
 
@@ -252,6 +253,7 @@ export function SlotMachine({
     setCurrentWin(0)
     setCascadeCount(0)
     setShowAlmostWin(false)
+    setShowJackpot(false)
 
     // Reset multiplier
     setTotalMultiplier(1)
@@ -268,7 +270,22 @@ export function SlotMachine({
     // Generate initial grid based on win/loss result
     let newGrid: Cell[][] = []
 
-    if (result.won && result.multiplier > 0) {
+    // JACKPOT: All crowns!
+    if (result.isJackpot) {
+      shouldLoseRef.current = false
+      const crownSymbol = SYMBOLS[0] // Crown is first symbol
+      for (let row = 0; row < GRID_ROWS; row++) {
+        const gridRow: Cell[] = []
+        for (let col = 0; col < GRID_COLS; col++) {
+          gridRow.push({
+            symbol: crownSymbol,
+            multiplier: row === 0 && col === 0 ? 100 : undefined, // Show 100x on first cell
+            isFalling: true,
+          })
+        }
+        newGrid.push(gridRow)
+      }
+    } else if (result.won && result.multiplier > 0) {
       // WINNING: Generate random grid first, then add guaranteed winning cluster
       shouldLoseRef.current = false // Allow cascade wins
       for (let row = 0; row < GRID_ROWS; row++) {
@@ -324,6 +341,21 @@ export function SlotMachine({
     // Set final grid
     setGrid(newGrid.map(row => row.map(cell => ({ ...cell, isFalling: false }))))
     await new Promise(resolve => setTimeout(resolve, 300))
+
+    // JACKPOT special handling
+    if (result.isJackpot) {
+      const jackpotWin = betAmount * 100
+      setCurrentWin(jackpotWin)
+      setShowJackpot(true)
+      setShowWin(true)
+      setIsSpinning(false)
+
+      // Hide jackpot overlay after 4 seconds
+      setTimeout(() => setShowJackpot(false), 4000)
+
+      onSpinEnd?.(true, jackpotWin)
+      return
+    }
 
     // Process cascades (only if not forced to lose)
     let currentGrid = [...newGrid]
@@ -437,7 +469,7 @@ export function SlotMachine({
             </div>
 
             {/* Win overlay */}
-            {showWin && currentWin > 0 && (
+            {showWin && currentWin > 0 && !showJackpot && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-lg animate-fade-in">
                 <div className="text-center">
                   <div className="text-yellow-400 text-lg font-bold mb-1">MENANG!</div>
@@ -449,6 +481,60 @@ export function SlotMachine({
                       {cascadeCount} Cascade!
                     </div>
                   )}
+                </div>
+              </div>
+            )}
+
+            {/* JACKPOT overlay - special animation */}
+            {showJackpot && (
+              <div className="absolute inset-0 flex items-center justify-center rounded-lg animate-jackpot-bg overflow-hidden z-50">
+                {/* Golden background with sparkles */}
+                <div className="absolute inset-0 bg-gradient-to-b from-yellow-500/90 via-amber-500/90 to-orange-600/90" />
+
+                {/* Animated crown rain */}
+                <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                  {[...Array(15)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="absolute text-4xl animate-crown-fall"
+                      style={{
+                        left: `${(i * 7) % 100}%`,
+                        animationDelay: `${i * 0.15}s`,
+                        animationDuration: `${2 + (i % 3) * 0.5}s`
+                      }}
+                    >
+                      👑
+                    </div>
+                  ))}
+                </div>
+
+                {/* Main jackpot content */}
+                <div className="relative text-center z-10">
+                  <div className="text-6xl sm:text-8xl animate-bounce mb-2">👑</div>
+                  <div className="text-4xl sm:text-6xl font-black text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] animate-pulse">
+                    JACKPOT!
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-bold text-yellow-100 mt-2 drop-shadow-lg">
+                    +IDR {Math.floor(currentWin).toLocaleString('id-ID')}
+                  </div>
+                  <div className="text-lg text-yellow-200 mt-1 opacity-80">
+                    100x MULTIPLIER
+                  </div>
+                </div>
+
+                {/* Sparkle effects */}
+                <div className="absolute inset-0 pointer-events-none">
+                  {[...Array(20)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="absolute w-2 h-2 bg-white rounded-full animate-sparkle"
+                      style={{
+                        left: `${Math.random() * 100}%`,
+                        top: `${Math.random() * 100}%`,
+                        animationDelay: `${Math.random() * 2}s`
+                      }}
+                    />
+                  ))}
                 </div>
               </div>
             )}

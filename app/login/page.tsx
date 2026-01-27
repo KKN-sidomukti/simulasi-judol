@@ -13,7 +13,7 @@ import { registerUser, loginAsInfluencer, setCurrentUser } from "@/lib/game-stor
 // Static accounts
 const STATIC_ACCOUNTS = {
   korban: { password: "korban", isInfluencer: false, isAdmin: false },
-  buzzer: { password: "buzzer", isInfluencer: true, isAdmin: false },
+  influencer: { password: "influencer", isInfluencer: true, isAdmin: false },
   admin: { password: "admin", isInfluencer: false, isAdmin: true },
 }
 

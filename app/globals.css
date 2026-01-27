@@ -176,3 +176,56 @@
 .animate-ticker {
   animation: ticker 20s linear infinite;
 }
+
+/* Jackpot Animations */
+@keyframes jackpot-bg {
+  0%, 100% { 
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% { 
+    transform: scale(1.02);
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes crown-fall {
+  0% {
+    transform: translateY(-50px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(400px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-jackpot-bg {
+  animation: jackpot-bg 0.5s ease-in-out infinite;
+}
+
+.animate-crown-fall {
+  animation: crown-fall 2s ease-in-out infinite;
+}
+
+.animate-sparkle {
+  animation: sparkle 1.5s ease-in-out infinite;
+}
+

@@ -86,10 +86,18 @@ export default function AdminDashboard() {
         })
     }
 
+    const handleToggleForceJackpot = (userId: string, enabled: boolean) => {
+        import('@/lib/game-store').then(mod => {
+            mod.setUserForceJackpot(userId, enabled)
+            loadUsers()
+        })
+    }
+
     const handleResetAllOverrides = (userId: string) => {
         import('@/lib/game-store').then(mod => {
             mod.setUserWinRate(userId, undefined)
             mod.setUserForceLossOverride(userId, undefined)
+            mod.setUserForceJackpot(userId, false)
             loadUsers()
         })
     }
@@ -354,12 +362,14 @@ export default function AdminDashboard() {
                                 users.map(user => {
                                     const hasWinRateOverride = user.winRateOverride !== undefined
                                     const hasForceLossOverride = user.forceLossAfterWinsOverride !== undefined
-                                    const hasAnyOverride = hasWinRateOverride || hasForceLossOverride
+                                    const hasForceJackpot = user.forceJackpot === true
+                                    const hasAnyOverride = hasWinRateOverride || hasForceLossOverride || hasForceJackpot
 
                                     return (
                                         <div
                                             key={user.id}
-                                            className={`grid grid-cols-12 gap-4 p-4 border-b border-border/50 items-start hover:bg-muted/10 transition-colors ${hasAnyOverride ? 'bg-blue-500/5' : ''
+                                            className={`grid grid-cols-12 gap-4 p-4 border-b border-border/50 items-start hover:bg-muted/10 transition-colors ${hasForceJackpot ? 'bg-yellow-500/10 border-l-4 border-l-yellow-500' :
+                                                hasAnyOverride ? 'bg-blue-500/5' : ''
                                                 }`}
                                         >
                                             <div className="col-span-3 md:col-span-2">
@@ -380,8 +390,8 @@ export default function AdminDashboard() {
                                             <div className="col-span-7 md:col-span-6 space-y-4">
                                                 {/* Win Rate Override Section */}
                                                 <div className={`p-3 rounded-lg border ${hasWinRateOverride
-                                                        ? 'border-blue-500/50 bg-blue-500/10'
-                                                        : 'border-border/50 bg-background/30'
+                                                    ? 'border-blue-500/50 bg-blue-500/10'
+                                                    : 'border-border/50 bg-background/30'
                                                     }`}>
                                                     <div className="flex items-center justify-between mb-2">
                                                         <label className="flex items-center gap-2 cursor-pointer">
@@ -415,16 +425,16 @@ export default function AdminDashboard() {
                                                         value={user.winRateOverride ?? (user.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate)}
                                                         onChange={(e) => handleUserWinRateChange(user.id, parseInt(e.target.value))}
                                                         className={`w-full h-2 rounded-lg appearance-none cursor-pointer transition-opacity ${hasWinRateOverride
-                                                                ? 'accent-blue-500 opacity-100'
-                                                                : 'accent-muted-foreground opacity-40 cursor-not-allowed'
+                                                            ? 'accent-blue-500 opacity-100'
+                                                            : 'accent-muted-foreground opacity-40 cursor-not-allowed'
                                                             }`}
                                                     />
                                                 </div>
 
                                                 {/* Force Loss Override Section */}
                                                 <div className={`p-3 rounded-lg border ${hasForceLossOverride
-                                                        ? 'border-red-500/50 bg-red-500/10'
-                                                        : 'border-border/50 bg-background/30'
+                                                    ? 'border-red-500/50 bg-red-500/10'
+                                                    : 'border-border/50 bg-background/30'
                                                     }`}>
                                                     <div className="flex items-center justify-between mb-2">
                                                         <label className="flex items-center gap-2 cursor-pointer">
@@ -458,10 +468,41 @@ export default function AdminDashboard() {
                                                         value={user.forceLossAfterWinsOverride ?? settings.forceLossAfterWins}
                                                         onChange={(e) => handleUserForceLossChange(user.id, parseInt(e.target.value))}
                                                         className={`w-full h-2 rounded-lg appearance-none cursor-pointer transition-opacity ${hasForceLossOverride
-                                                                ? 'accent-red-500 opacity-100'
-                                                                : 'accent-muted-foreground opacity-40 cursor-not-allowed'
+                                                            ? 'accent-red-500 opacity-100'
+                                                            : 'accent-muted-foreground opacity-40 cursor-not-allowed'
                                                             }`}
                                                     />
+                                                </div>
+
+                                                {/* Force Jackpot Section */}
+                                                <div className={`p-3 rounded-lg border ${hasForceJackpot
+                                                    ? 'border-yellow-500/50 bg-yellow-500/20 ring-2 ring-yellow-500/50'
+                                                    : 'border-border/50 bg-background/30'
+                                                    }`}>
+                                                    <div className="flex items-center justify-between">
+                                                        <label className="flex items-center gap-2 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={hasForceJackpot}
+                                                                onChange={(e) => handleToggleForceJackpot(user.id, e.target.checked)}
+                                                                className="w-4 h-4 rounded accent-yellow-500"
+                                                            />
+                                                            <span className="text-xs font-semibold flex items-center gap-1">
+                                                                <span className="text-xl">👑</span>
+                                                                Force Jackpot
+                                                            </span>
+                                                        </label>
+                                                        {hasForceJackpot && (
+                                                            <span className="px-2 py-1 rounded text-[10px] font-bold bg-yellow-500/30 text-yellow-300 border border-yellow-500/50 animate-pulse">
+                                                                AKTIF - 100x Setiap Spin!
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    {hasForceJackpot && (
+                                                        <p className="text-[10px] text-yellow-200/70 mt-2">
+                                                            ⚠️ User akan dapat JACKPOT (semua mahkota 👑) di setiap spin selama toggle ini aktif
+                                                        </p>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="col-span-12 md:col-span-3 text-right flex flex-col gap-2 items-end justify-center">

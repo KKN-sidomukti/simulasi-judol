@@ -11,6 +11,7 @@ export interface User {
   gamesPlayed: number
   winRateOverride?: number // Optional override for specific user win rate (0-100)
   forceLossAfterWinsOverride?: number // Optional override for force loss threshold
+  forceJackpot?: boolean // Force jackpot on every spin while enabled
 }
 
 export interface GameSettings {
@@ -163,17 +164,33 @@ export function setUserForceLossOverride(userId: string, count: number | undefin
   }
 }
 
+export function setUserForceJackpot(userId: string, enabled: boolean): void {
+  const users = getAllUsers()
+  const index = users.findIndex(u => u.id === userId)
+  if (index >= 0) {
+    users[index].forceJackpot = enabled
+    setToStorage(STORAGE_KEYS.users, users)
+
+    // Update current user if it's the same person
+    const currentUser = getCurrentUser()
+    if (currentUser?.id === userId) {
+      setCurrentUser(users[index])
+    }
+  }
+}
+
 export function updateUser(user: User): void {
   const users = getAllUsers()
   const index = users.findIndex(u => u.id === user.id)
   if (index >= 0) {
-    // CRITICAL: Preserve winRateOverride and forceLossAfterWinsOverride from stored user
+    // CRITICAL: Preserve admin overrides from stored user
     // These are set by admin and should NOT be overwritten by play page
     const storedUser = users[index]
     const updatedUser = {
       ...user,
       winRateOverride: storedUser.winRateOverride,
-      forceLossAfterWinsOverride: storedUser.forceLossAfterWinsOverride
+      forceLossAfterWinsOverride: storedUser.forceLossAfterWinsOverride,
+      forceJackpot: storedUser.forceJackpot
     }
     users[index] = updatedUser
     setToStorage(STORAGE_KEYS.users, users)
@@ -272,6 +289,7 @@ export function calculateGameResult(user: User, betAmount: number): {
   won: boolean
   multiplier: number
   symbols: string[]
+  isJackpot?: boolean
 } {
   const settings = getSettings()
   const consecutiveWins = getConsecutiveWins()
@@ -283,6 +301,18 @@ export function calculateGameResult(user: User, betAmount: number): {
 
   // Symbol types for Gates of Olympus style
   const symbols = ['crown', 'ring', 'red_gem', 'blue_gem', 'green_gem', 'purple_gem', 'chalice']
+
+  // JACKPOT CHECK - if forceJackpot is enabled, return all crowns
+  if (freshUser.forceJackpot) {
+    // Jackpot: all 30 symbols are crowns (6x5 grid), massive multiplier
+    const jackpotSymbols = Array(30).fill('crown')
+    return {
+      won: true,
+      multiplier: 100, // Jackpot gives 100x multiplier
+      symbols: jackpotSymbols,
+      isJackpot: true
+    }
+  }
 
   let shouldWin = false
 
