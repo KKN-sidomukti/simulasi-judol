@@ -1,0 +1,2 @@
+-ubah tampilan sesuai referensi.png
+-fix slider bagian admin
