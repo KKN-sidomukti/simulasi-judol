@@ -107,7 +107,7 @@ export default function PlayPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[#03131e] text-white flex items-center justify-center">
         <div className="animate-pulse text-muted-foreground">Memuat...</div>
       </div>
     )
@@ -116,36 +116,36 @@ export default function PlayPage() {
   const canPlay = user.coins >= betAmount
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#03131e] text-white">
       {/* Header */}
-      <header className="border-b border-border bg-card/90 backdrop-blur-sm sticky top-0 z-40 shadow-lg">
+      <header className="border-b border-white/10 bg-[#041925]/95 backdrop-blur-sm sticky top-0 z-40 shadow-lg">
         <div className="container mx-auto  px-4 py-3">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded bg-gradient-to-br from-gold to-yellow-600 flex items-center justify-center animate-pulse-glow">
+              <div className="w-8 h-8 rounded bg-gradient-to-br from-[#20d3c4] to-[#087f86] flex items-center justify-center animate-pulse-glow">
                 <span className="font-black text-black text-sm italic">777</span>
               </div>
-              <span className="font-black text-gold hidden sm:block tracking-tighter">JACKPOT777</span>
+              <span className="font-black text-[#20d3c4] hidden sm:block tracking-tighter">JACKPOT777</span>
             </Link>
 
             <div className="flex items-center gap-4">
               {/* User info */}
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-card border border-gold/30 rounded-full px-4 py-1.5 shadow-[0_0_10px_rgba(234,179,8,0.1)]">
-                  {user.isInfluencer && <Crown className="w-4 h-4 text-gold animate-bounce" />}
+                <div className="flex items-center gap-2 bg-[#071b28] border border-[#16c9c1]/30 rounded-full px-4 py-1.5 shadow-[0_0_10px_rgba(22,201,193,0.1)]">
+                  {user.isInfluencer && <Crown className="w-4 h-4 text-[#20d3c4] animate-bounce" />}
                   <span className="text-sm font-bold text-white uppercase">{user.username}</span>
                 </div>
-                <div className="flex items-center gap-2 bg-gold/10 border border-gold/30 rounded-full px-4 py-1.5 shadow-[0_0_15px_rgba(234,179,8,0.2)]">
-                  <Coins className="w-4 h-4 text-gold fill-gold" />
-                  <span className="font-black text-gold">IDR {user.coins.toLocaleString('id-ID')}</span>
+                <div className="flex items-center gap-2 bg-[#16c9c1]/10 border border-[#16c9c1]/30 rounded-full px-4 py-1.5 shadow-[0_0_15px_rgba(22,201,193,0.2)]">
+                  <Coins className="w-4 h-4 text-[#20d3c4] fill-[#20d3c4]" />
+                  <span className="font-black text-[#20d3c4]">IDR {user.coins.toLocaleString('id-ID')}</span>
                 </div>
               </div>
 
               {/* Navigation */}
               <nav className="flex items-center gap-2">
                 <Link href="/leaderboard">
-                  <Button variant="ghost" size="sm" className="gap-1 hover:text-gold hover:bg-gold/10">
-                    <Trophy className="w-4 h-4 text-gold" />
+                  <Button variant="ghost" size="sm" className="gap-1 hover:text-[#20d3c4] hover:bg-[#16c9c1]/10">
+                    <Trophy className="w-4 h-4 text-[#20d3c4]" />
                     <span className="hidden sm:inline font-bold">TOP WINNER</span>
                   </Button>
                 </Link>
@@ -160,8 +160,8 @@ export default function PlayPage() {
       </header>
 
       {/* Running Text Ticker */}
-      <div className="bg-black border-b border-white/5 py-1 overflow-hidden">
-        <p className="text-[10px] text-gold font-mono whitespace-nowrap animate-ticker">
+      <div className="bg-[#061b29] border-b border-white/10 py-1 overflow-hidden">
+        <p className="text-[10px] text-[#20d3c4] font-mono whitespace-nowrap animate-ticker">
           INFO: DEPOSIT MINIMAL 10RB | WITHDRAW MINIMAL 50RB | BONUS NEW MEMBER 100% | CASHBACK MINGGUAN 5% | EVENT PETIR ZEUS SETIAP HARI JAM 12:00
         </p>
       </div>
@@ -171,8 +171,8 @@ export default function PlayPage() {
           {/* Main game area */}
           <div className="lg:col-span-2 space-y-6">
             {/* Slot Machine */}
-            <Card className="bg-card border-gold/20 shadow-xl overflow-hidden relative">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-gold to-transparent opacity-50" />
+            <Card className="bg-[#071b28] border-[#16c9c1]/20 shadow-xl overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-[#16c9c1] to-transparent opacity-50" />
               <CardContent className="p-8">
                 <SlotMachine
                   onSpin={handleSpin}
@@ -186,11 +186,11 @@ export default function PlayPage() {
             </Card>
 
             {/* Bet controls */}
-            <Card className="bg-card border-gold/10">
+            <Card className="bg-[#071b28] border-[#16c9c1]/10">
               <CardHeader className="py-4 border-b border-white/5">
                 <CardTitle className="text-lg flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Zap className="w-5 h-5 text-gold fill-gold" />
+                    <Zap className="w-5 h-5 text-[#20d3c4] fill-[#20d3c4]" />
                     <span>PENGATURAN TARUHAN</span>
                   </div>
                   <Volume2 className="w-4 h-4 text-muted-foreground cursor-pointer hover:text-white" />
@@ -199,7 +199,7 @@ export default function PlayPage() {
               <CardContent className="space-y-6 pt-6">
                 <div className="flex items-center justify-between bg-black/40 p-4 rounded-lg border border-white/5">
                   <span className="text-muted-foreground font-bold">TOTAL TARUHAN</span>
-                  <span className="text-3xl font-black text-gold drop-shadow-sm">IDR {betAmount.toLocaleString('id-ID')}</span>
+                  <span className="text-3xl font-black text-[#20d3c4] drop-shadow-sm">IDR {betAmount.toLocaleString('id-ID')}</span>
                 </div>
 
                 <Slider
@@ -221,7 +221,7 @@ export default function PlayPage() {
                       size="sm"
                       onClick={() => setBetAmount(Math.min(amount, user.coins))}
                       disabled={amount > user.coins || isSpinning}
-                      className="border-gold/30 hover:bg-gold/20 hover:text-gold hover:border-gold transition-all font-bold"
+                      className="border-[#16c9c1]/30 hover:bg-[#16c9c1]/20 hover:text-[#20d3c4] hover:border-[#16c9c1] transition-all font-bold"
                     >
                       {(amount / 1000).toLocaleString('id-ID')}K
                     </Button>
@@ -231,7 +231,7 @@ export default function PlayPage() {
             </Card>
 
             {/* Game history */}
-            <Card className="bg-card border-gold/10">
+            <Card className="bg-[#071b28] border-[#16c9c1]/10">
               <CardHeader className="py-4 border-b border-white/5">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <History className="w-5 h-5 text-muted-foreground" />
@@ -265,9 +265,9 @@ export default function PlayPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Stats */}
-            <Card className="bg-card border-gold/10">
-              <CardHeader className="py-4 border-b border-white/5 bg-gradient-to-r from-gold/10 to-transparent">
-                <CardTitle className="text-lg flex items-center gap-2 text-gold">
+            <Card className="bg-[#071b28] border-[#16c9c1]/10">
+              <CardHeader className="py-4 border-b border-white/5 bg-gradient-to-r from-[#16c9c1]/10 to-transparent">
+                <CardTitle className="text-lg flex items-center gap-2 text-[#20d3c4]">
                   <BarChart3 className="w-5 h-5" />
                   STATISTIK HARI INI
                 </CardTitle>
@@ -295,7 +295,7 @@ export default function PlayPage() {
                 </div>
 
                 <div className="pt-4 mt-2 border-t border-white/5">
-                  <Button className="w-full bg-green-600 hover:bg-green-700 text-white font-black">
+                  <Button className="w-full bg-[#08b6ad] hover:bg-[#25d8c9] text-[#04151e] font-black">
                     DEPOSIT LAGI
                   </Button>
                 </div>
@@ -303,10 +303,10 @@ export default function PlayPage() {
             </Card>
 
             {/* Live Win Feed */}
-            <div className="border border-gold/20 rounded-xl overflow-hidden">
-              <div className="bg-gold/20 p-3 flex items-center gap-2 border-b border-gold/20">
-                <Trophy className="w-4 h-4 text-gold animate-bounce" />
-                <span className="text-sm font-black text-gold">LIVE JACKPOT WINNERS</span>
+            <div className="border border-[#16c9c1]/20 rounded-xl overflow-hidden">
+              <div className="bg-[#16c9c1]/20 p-3 flex items-center gap-2 border-b border-[#16c9c1]/20">
+                <Trophy className="w-4 h-4 text-[#20d3c4] animate-bounce" />
+                <span className="text-sm font-black text-[#20d3c4]">LIVE JACKPOT WINNERS</span>
               </div>
               <div className="bg-black/40 p-2">
                 <LiveWinFeed />

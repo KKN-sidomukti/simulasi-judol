@@ -12,6 +12,7 @@ import {
     GameStats
 } from '@/lib/game-store'
 import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/slider'
 import { ArrowLeft, Settings, BarChart3, AlertTriangle, RotateCcw, LogOut, UserCog, Trophy } from 'lucide-react'
 
 export default function AdminDashboard() {
@@ -256,13 +257,14 @@ export default function AdminDashboard() {
                                 </span>
                                 <span className="text-red-400 font-bold">{settings.regularUserWinRate}%</span>
                             </div>
-                            <input
-                                type="range"
-                                min="0"
-                                max="100"
-                                value={settings.regularUserWinRate}
-                                onChange={(e) => handleSettingChange('regularUserWinRate', parseInt(e.target.value))}
-                                className="w-full accent-red-400"
+                            <Slider
+                                aria-label="Win rate pemain biasa"
+                                min={0}
+                                max={100}
+                                step={1}
+                                value={[settings.regularUserWinRate]}
+                                onValueChange={([value]) => handleSettingChange('regularUserWinRate', value)}
+                                className="py-3 [&_[data-slot=slider-range]]:bg-red-400 [&_[data-slot=slider-thumb]]:border-red-400"
                             />
                             <p className="text-xs text-muted-foreground mt-1">
                                 Default: 15% - Sangat rendah untuk memastikan kerugian
@@ -277,13 +279,14 @@ export default function AdminDashboard() {
                                 </span>
                                 <span className="text-gold font-bold">{settings.influencerWinRate}%</span>
                             </div>
-                            <input
-                                type="range"
-                                min="0"
-                                max="100"
-                                value={settings.influencerWinRate}
-                                onChange={(e) => handleSettingChange('influencerWinRate', parseInt(e.target.value))}
-                                className="w-full accent-gold"
+                            <Slider
+                                aria-label="Win rate influencer"
+                                min={0}
+                                max={100}
+                                step={1}
+                                value={[settings.influencerWinRate]}
+                                onValueChange={([value]) => handleSettingChange('influencerWinRate', value)}
+                                className="py-3"
                             />
                             <p className="text-xs text-muted-foreground mt-1">
                                 Default: 85% - Sangat tinggi untuk konten promosi
@@ -298,13 +301,14 @@ export default function AdminDashboard() {
                                 </span>
                                 <span className="text-yellow-400 font-bold">{settings.rtp}%</span>
                             </div>
-                            <input
-                                type="range"
-                                min="0"
-                                max="100"
-                                value={settings.rtp}
-                                onChange={(e) => handleSettingChange('rtp', parseInt(e.target.value))}
-                                className="w-full accent-yellow-400"
+                            <Slider
+                                aria-label="RTP"
+                                min={0}
+                                max={100}
+                                step={1}
+                                value={[settings.rtp]}
+                                onValueChange={([value]) => handleSettingChange('rtp', value)}
+                                className="py-3 [&_[data-slot=slider-range]]:bg-yellow-400 [&_[data-slot=slider-thumb]]:border-yellow-400"
                             />
                             <p className="text-xs text-muted-foreground mt-1">
                                 Default: 45% - Pemain hanya mendapat kembali 45% dari total taruhan
@@ -319,13 +323,14 @@ export default function AdminDashboard() {
                                 </span>
                                 <span className="text-red-400 font-bold">{settings.forceLossAfterWins} kali</span>
                             </div>
-                            <input
-                                type="range"
-                                min="1"
-                                max="10"
-                                value={settings.forceLossAfterWins}
-                                onChange={(e) => handleSettingChange('forceLossAfterWins', parseInt(e.target.value))}
-                                className="w-full accent-red-400"
+                            <Slider
+                                aria-label="Paksa kalah setelah sejumlah kemenangan"
+                                min={1}
+                                max={10}
+                                step={1}
+                                value={[settings.forceLossAfterWins]}
+                                onValueChange={([value]) => handleSettingChange('forceLossAfterWins', value)}
+                                className="py-3 [&_[data-slot=slider-range]]:bg-red-400 [&_[data-slot=slider-thumb]]:border-red-400"
                             />
                             <p className="text-xs text-muted-foreground mt-1">
                                 Default: 2 - Setelah 2 kemenangan berturut-turut, paksa kekalahan
@@ -417,17 +422,15 @@ export default function AdminDashboard() {
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <input
-                                                        type="range"
-                                                        min="0"
-                                                        max="100"
+                                                    <Slider
+                                                        aria-label={`Custom win rate ${user.username}`}
+                                                        min={0}
+                                                        max={100}
+                                                        step={1}
                                                         disabled={!hasWinRateOverride}
-                                                        value={user.winRateOverride ?? (user.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate)}
-                                                        onChange={(e) => handleUserWinRateChange(user.id, parseInt(e.target.value))}
-                                                        className={`w-full h-2 rounded-lg appearance-none cursor-pointer transition-opacity ${hasWinRateOverride
-                                                            ? 'accent-blue-500 opacity-100'
-                                                            : 'accent-muted-foreground opacity-40 cursor-not-allowed'
-                                                            }`}
+                                                        value={[user.winRateOverride ?? (user.isInfluencer ? settings.influencerWinRate : settings.regularUserWinRate)]}
+                                                        onValueChange={([value]) => handleUserWinRateChange(user.id, value)}
+                                                        className={`py-3 [&_[data-slot=slider-range]]:bg-blue-500 [&_[data-slot=slider-thumb]]:border-blue-500 ${hasWinRateOverride ? 'opacity-100' : 'cursor-not-allowed opacity-40'}`}
                                                     />
                                                 </div>
 
@@ -460,17 +463,15 @@ export default function AdminDashboard() {
                                                             )}
                                                         </div>
                                                     </div>
-                                                    <input
-                                                        type="range"
-                                                        min="1"
-                                                        max="10"
+                                                    <Slider
+                                                        aria-label={`Custom force loss ${user.username}`}
+                                                        min={1}
+                                                        max={10}
+                                                        step={1}
                                                         disabled={!hasForceLossOverride}
-                                                        value={user.forceLossAfterWinsOverride ?? settings.forceLossAfterWins}
-                                                        onChange={(e) => handleUserForceLossChange(user.id, parseInt(e.target.value))}
-                                                        className={`w-full h-2 rounded-lg appearance-none cursor-pointer transition-opacity ${hasForceLossOverride
-                                                            ? 'accent-red-500 opacity-100'
-                                                            : 'accent-muted-foreground opacity-40 cursor-not-allowed'
-                                                            }`}
+                                                        value={[user.forceLossAfterWinsOverride ?? settings.forceLossAfterWins]}
+                                                        onValueChange={([value]) => handleUserForceLossChange(user.id, value)}
+                                                        className={`py-3 [&_[data-slot=slider-range]]:bg-red-500 [&_[data-slot=slider-thumb]]:border-red-500 ${hasForceLossOverride ? 'opacity-100' : 'cursor-not-allowed opacity-40'}`}
                                                     />
                                                 </div>
 
