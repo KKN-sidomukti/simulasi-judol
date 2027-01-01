@@ -95,33 +95,33 @@ function LoginContent() {
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#03131e] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 z-0">
-        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-gold/10 via-black to-black opacity-50" />
-        <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-gold/5 rounded-full blur-[100px]" />
-        <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px]" />
+        <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[#16c9c1]/10 via-[#03131e] to-[#03131e] opacity-50" />
+        <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-[#16c9c1]/5 rounded-full blur-[100px]" />
+        <div className="absolute bottom-[-20%] left-[-10%] w-[500px] h-[500px] bg-[#08b6ad]/5 rounded-full blur-[100px]" />
       </div>
 
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex flex-col items-center gap-2 mb-4 group">
-            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-gold to-yellow-700 flex items-center justify-center shadow-[0_0_30px_rgba(234,179,8,0.3)] group-hover:scale-110 transition-transform duration-300">
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#20d3c4] to-[#087f86] flex items-center justify-center shadow-[0_0_30px_rgba(22,201,193,0.25)] group-hover:scale-110 transition-transform duration-300">
               <span className="font-black text-black text-2xl italic">777</span>
             </div>
-            <h1 className="font-black text-3xl text-gold tracking-tighter drop-shadow-md">JACKPOT777</h1>
+            <h1 className="font-black text-3xl text-[#20d3c4] tracking-tighter drop-shadow-md">JACKPOT777</h1>
           </Link>
           <div className="flex items-center justify-center gap-2">
-            <span className="bg-gold/10 text-gold text-[10px] font-bold px-2 py-0.5 rounded border border-gold/20 flex items-center gap-1">
+            <span className="bg-[#16c9c1]/10 text-[#20d3c4] text-[10px] font-bold px-2 py-0.5 rounded border border-[#16c9c1]/20 flex items-center gap-1">
               <ShieldCheck className="w-3 h-3" /> OFFICIAL PARTNER
             </span>
-            <span className="bg-gold/10 text-gold text-[10px] font-bold px-2 py-0.5 rounded border border-gold/20 flex items-center gap-1">
+            <span className="bg-[#16c9c1]/10 text-[#20d3c4] text-[10px] font-bold px-2 py-0.5 rounded border border-[#16c9c1]/20 flex items-center gap-1">
               <Crown className="w-3 h-3" /> VIP ACCESS
             </span>
           </div>
         </div>
 
-        <Card className="bg-card/95 border-gold/30 shadow-2xl backdrop-blur-sm">
+        <Card className="bg-[#071b28]/95 border-[#16c9c1]/30 shadow-2xl backdrop-blur-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-xl text-center text-white">LOGIN MEMBER</CardTitle>
           </CardHeader>
@@ -135,7 +135,7 @@ function LoginContent() {
                     placeholder="Contoh: user123"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    className="bg-black/50 border-white/10 text-white pl-10 focus:border-gold focus:ring-gold/20 h-12"
+                    className="bg-[#061923]/80 border-white/10 text-white pl-10 focus:border-[#16c9c1] focus:ring-[#16c9c1]/20 h-12"
                   />
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 </div>
@@ -144,7 +144,7 @@ function LoginContent() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password" className="text-muted-foreground">Password</Label>
-                  <a href="#" className="text-xs text-gold hover:text-white transition-colors">Lupa Password?</a>
+                  <a href="#" className="text-xs text-[#20d3c4] hover:text-white transition-colors">Lupa Password?</a>
                 </div>
                 <div className="relative">
                   <Input
@@ -153,7 +153,7 @@ function LoginContent() {
                     placeholder="Masukkan password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="bg-black/50 border-white/10 text-white pl-10 focus:border-gold focus:ring-gold/20 h-12"
+                    className="bg-[#061923]/80 border-white/10 text-white pl-10 focus:border-[#16c9c1] focus:ring-[#16c9c1]/20 h-12"
                   />
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 </div>
@@ -173,13 +173,13 @@ function LoginContent() {
               )}
 
               {/* Fake Promo in Login */}
-              <div className="bg-gradient-to-r from-gold/20 to-transparent border-l-4 border-gold rounded-r-lg p-3">
+              <div className="bg-gradient-to-r from-[#16c9c1]/20 to-transparent border-l-4 border-[#16c9c1] rounded-r-lg p-3">
                 <div className="flex items-center gap-3">
-                  <div className="bg-gold/20 p-2 rounded-full">
-                    <Coins className="w-5 h-5 text-gold" />
+                  <div className="bg-[#16c9c1]/20 p-2 rounded-full">
+                    <Coins className="w-5 h-5 text-[#20d3c4]" />
                   </div>
                   <div>
-                    <p className="text-xs text-gold font-bold">BONUS NEW MEMBER 100%</p>
+                    <p className="text-xs text-[#20d3c4] font-bold">BONUS NEW MEMBER 100%</p>
                     <p className="text-[10px] text-muted-foreground">Langsung masuk ke saldo akun!</p>
                   </div>
                 </div>
@@ -187,7 +187,7 @@ function LoginContent() {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-gold to-yellow-600 text-black font-black hover:opacity-90 h-12 shadow-[0_0_20px_rgba(234,179,8,0.2)]"
+                className="w-full bg-gradient-to-r from-[#08b6ad] to-[#087f86] text-[#04151e] font-black hover:opacity-90 h-12 shadow-[0_0_20px_rgba(22,201,193,0.2)]"
                 disabled={isLoading}
               >
                 {isLoading ? (
@@ -201,9 +201,9 @@ function LoginContent() {
             <div className="mt-6 text-center space-y-4">
               <p className="text-sm text-muted-foreground">
                 Belum punya akun? {" "}
-                <Link href="/register" className="text-gold font-bold hover:underline">Daftar Disini</Link>
+                <Link href="/register" className="text-[#20d3c4] font-bold hover:underline">Daftar Disini</Link>
               </p>
-              <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground pt-4 border-t border-white/5">
+              <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground pt-4 border-t border-white/10">
                 <div className="flex items-center gap-1">
                   <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                   Online Server
@@ -219,7 +219,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-black flex items-center justify-center"><span className="text-gold">Loading...</span></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#03131e] flex items-center justify-center"><span className="text-[#20d3c4]">Loading...</span></div>}>
       <LoginContent />
     </Suspense>
   )

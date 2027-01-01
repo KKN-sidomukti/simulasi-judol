@@ -1,263 +1,153 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import Link from "next/link"
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  Flame,
+  MessageCircle,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Trophy, Flame, Zap, Gift, Smartphone, MessageCircle, ChevronRight, Star, CreditCard } from "lucide-react"
 
-// Fake data for the ticker
-const WINNERS = [
-  { name: "BudiS***", amount: "IDR 50.000.000", game: "Gates of Olympus" },
-  { name: "Dragon***", amount: "IDR 12.500.000", game: "Mahjong Ways" },
-  { name: "Hoki88", amount: "IDR 250.000.000", game: "Starlight Princess" },
-  { name: "SlotG***", amount: "IDR 5.000.000", game: "Sweet Bonanza" },
-  { name: "Zeus***", amount: "IDR 88.000.000", game: "Gates of Olympus" },
+const providers = [
+  { name: "Hot Games", icon: "🔥" },
+  { name: "Pragmatic Play", icon: "✦" },
+  { name: "Spadegaming", icon: "♠" },
+  { name: "Fastspin", icon: "⚡" },
+  { name: "Microgaming", icon: "◉" },
+  { name: "Playtech", icon: "⟳" },
+  { name: "PG Soft", icon: "PG" },
+  { name: "JILI", icon: "JILI" },
+  { name: "RSG", icon: "RSG" },
+  { name: "FC Gaming", icon: "FC" },
+  { name: "PP POP", icon: "POP" },
+]
+
+const games = [
+  { name: "Gates of Olympus", provider: "Pragmatic Play", image: "/img/gates.jpeg", tag: "HOT" },
+  { name: "Mahjong Wins", provider: "PG Soft", image: "/img/mahjong-wins.webp", tag: "POPULAR" },
+  { name: "Mahjong Ways", provider: "PG Soft", image: "/img/mahjong-ways.webp", tag: "" },
+  { name: "Poker Win", provider: "Pragmatic Play", image: "/img/pokerwin.webp", tag: "NEW" },
+  { name: "Gates of Olympus", provider: "Pragmatic Play", image: "/img/gates.jpeg", tag: "" },
+  { name: "Mahjong Wins", provider: "PG Soft", image: "/img/mahjong-wins.webp", tag: "HOT" },
+  { name: "Mahjong Ways", provider: "PG Soft", image: "/img/mahjong-ways.webp", tag: "" },
+]
+
+const navItems = [
+  { label: "SLOT", icon: "▣" },
+  { label: "SPORTS", icon: "◉" },
+  { label: "CASINO", icon: "◌" },
+  { label: "CRASH GAME", icon: "⟳" },
+  { label: "FISHING", icon: "♧" },
+  { label: "LOTTERY", icon: "◎" },
+  { label: "POKER", icon: "♠" },
+  { label: "PROMO", icon: "♧" },
+  { label: "VIP", icon: "♛" },
 ]
 
 export default function LandingPage() {
-  const [activePromo, setActivePromo] = useState(0)
-
-  // Auto-rotate promos
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActivePromo((prev) => (prev + 1) % 3)
-    }, 5000)
-    return () => clearInterval(interval)
-  }, [])
-
   return (
-    <div
-      className="min-h-screen bg-background text-foreground overflow-x-hidden relative"
-      style={{
-        backgroundImage: 'url(/img/background.png)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
-      }}
-    >
-      {/* Dark overlay for readability */}
-      <div className="absolute inset-0 bg-black/70 z-0" />
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-md border-b border-gold/20 shadow-lg shadow-gold/5 relative">
-        <div className="container mx-auto px-2 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-1 sm:gap-2">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-gold to-yellow-600 flex items-center justify-center shadow-lg shadow-gold/20 animate-pulse-glow">
-              <span className="font-black text-black text-base sm:text-xl italic">777</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-black text-base sm:text-xl text-gold leading-none tracking-tighter">JACKPOT777</span>
-              <span className="text-[8px] sm:text-[10px] text-muted-foreground font-bold tracking-widest">OFFICIAL SITE</span>
-            </div>
+    <main className="min-h-screen overflow-x-hidden bg-[#03131e] text-white">
+      <div className="border-b border-white/10 bg-[#061b29]">
+        <div className="mx-auto flex h-9 max-w-[1440px] items-center justify-between px-4 text-xs text-slate-300">
+          <span className="flex items-center gap-2"><span className="text-base">🇮🇩</span> Indonesia⌄</span>
+          <div className="flex items-center gap-2">
+            <Link href="/login"><Button size="sm" className="h-7 rounded-sm bg-slate-100 px-6 text-[11px] font-bold text-[#008b9a] hover:bg-white">LOGIN</Button></Link>
+            <Link href="/register"><Button size="sm" className="h-7 rounded-sm bg-[#c51f26] px-5 text-[11px] font-black text-white hover:bg-red-600">JOIN NOW!</Button></Link>
           </div>
+        </div>
+      </div>
 
-          <div className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <Link href="#" className="text-gold hover:text-white transition-colors">SLOTS</Link>
-            <Link href="#" className="text-muted-foreground hover:text-white transition-colors">LIVE CASINO</Link>
-            <Link href="#" className="text-muted-foreground hover:text-white transition-colors">SPORTS</Link>
-            <Link href="#" className="text-muted-foreground hover:text-white transition-colors">PROMOSI</Link>
-          </div>
-
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Link href="/login">
-              <Button variant="outline" size="sm" className="border-gold text-gold hover:bg-gold/10 font-bold hidden sm:flex text-xs sm:text-sm px-2 sm:px-4">
-                MASUK
-              </Button>
-            </Link>
-            <Link href="/register">
-              <Button size="sm" className="bg-gradient-to-r from-gold to-yellow-600 text-black font-black hover:opacity-90 shadow-lg shadow-gold/20 animate-pulse text-xs sm:text-sm px-3 sm:px-4">
-                DAFTAR
-              </Button>
-            </Link>
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#041925]/95 shadow-lg backdrop-blur">
+        <div className="mx-auto flex min-h-[82px] max-w-[1440px] items-center justify-between gap-5 px-4">
+          <Link href="/" className="shrink-0 text-[32px] font-black leading-none tracking-[-3px] text-[#00a2b5] sm:text-[38px]">JACKPOT<span className="text-white">777</span></Link>
+          <nav className="hidden flex-1 items-center justify-center gap-4 lg:flex xl:gap-7">
+            {navItems.map((item) => (
+              <Link key={item.label} href={item.label === "PROMO" ? "#games" : "/login"} className="group flex min-w-12 flex-col items-center gap-1 text-[10px] font-bold text-slate-300 transition hover:text-[#13c8c3]">
+                <span className="text-[23px] leading-6 text-[#06b8b3] group-hover:scale-110">{item.icon}</span>{item.label}
+              </Link>
+            ))}
+          </nav>
+          <Link href="/register" className="hidden shrink-0 items-center gap-2 rounded-md border border-[#00b6bd]/50 px-3 py-2 text-xs font-bold text-[#26d4d0] sm:flex lg:hidden"><Users className="h-4 w-4" /> JOIN</Link>
+          <div className="flex items-center gap-2 lg:hidden">
+            <Link href="/login"><Button variant="outline" size="sm" className="border-[#12bdbb]/40 text-[#12bdbb]">LOGIN</Button></Link>
+            <Link href="/register"><Button size="sm" className="bg-[#bd2028] font-bold">DAFTAR</Button></Link>
           </div>
         </div>
       </header>
 
-      {/* Live Winners Ticker */}
-      <div className="bg-black/50 border-b border-white/5 py-2 overflow-hidden relative z-10">
-        <div className="flex animate-ticker whitespace-nowrap gap-8 items-center">
-          {[...WINNERS, ...WINNERS, ...WINNERS].map((winner, i) => (
-            <div key={i} className="flex items-center gap-2 text-xs font-mono">
-              <Trophy className="w-3 h-3 text-gold" />
-              <span className="text-muted-foreground">{winner.name}</span>
-              <span className="text-neon-green font-bold">{winner.amount}</span>
-              <span className="text-white/50">on {winner.game}</span>
+      <div className="mx-auto max-w-[1440px] px-3 pt-4 sm:px-5">
+        <section className="relative isolate min-h-[290px] overflow-hidden rounded-xl border border-[#10b9bd]/25 bg-[radial-gradient(ellipse_at_70%_50%,#115765_0%,#0c3445_35%,#071e2c_75%)] sm:min-h-[350px]">
+          <div className="absolute -right-20 -top-36 -z-10 h-[420px] w-[420px] rounded-full border-[35px] border-[#28d4c4]/10" />
+          <div className="absolute -right-5 bottom-0 -z-10 h-40 w-2/3 bg-gradient-to-t from-[#00aab0]/15 to-transparent" />
+          <div className="relative z-10 flex min-h-[290px] items-center px-6 py-8 sm:min-h-[350px] sm:px-12 lg:w-[56%]">
+            <div className="max-w-xl">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#2ad7c4]/30 bg-[#0c222d]/65 px-3 py-1 text-[10px] font-bold tracking-[0.18em] text-[#49e0d0]"><Sparkles className="h-3.5 w-3.5" /> GAME PILIHAN MINGGU INI</div>
+              <h1 className="text-4xl font-black leading-[0.98] tracking-tight sm:text-6xl">MAIN SERU,<br /><span className="text-[#20d3c4]">TEMUKAN</span> GAME<br />FAVORITMU</h1>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-300">Jelajahi koleksi permainan dalam simulasi edukasi ini. Semua saldo dan hasil permainan hanya virtual.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/login"><Button className="h-11 bg-[#08b6ad] px-5 font-black text-[#04151e] hover:bg-[#25d8c9]">LIHAT PERMAINAN <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+                <Link href="/data-risk"><Button variant="outline" className="h-11 border-white/25 bg-black/10 px-5 font-bold text-white hover:bg-white/10"><ShieldCheck className="mr-2 h-4 w-4 text-[#25d4ca]" /> TENTANG SIMULASI</Button></Link>
+              </div>
             </div>
-          ))}
-        </div>
+          </div>
+          <div className="pointer-events-none absolute bottom-[-28px] right-[-12px] hidden h-[330px] w-[49%] items-end justify-center gap-3 overflow-hidden sm:flex">
+            {[games[1], games[0], games[2]].map((game, index) => (
+              <div key={`${game.name}-${index}`} className={`relative w-[27%] overflow-hidden rounded-t-xl border border-white/25 shadow-2xl ${index === 1 ? "z-10 h-[300px] -translate-y-1" : "h-[250px] opacity-75"}`}>
+                <img src={game.image} alt="" className="h-full w-full object-cover" />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 text-xs font-bold">{game.name}</div>
+              </div>
+            ))}
+          </div>
+          <div className="absolute bottom-3 right-4 z-20 hidden gap-2 sm:flex"><button aria-label="Banner sebelumnya" className="grid h-9 w-9 place-items-center rounded bg-black/40 text-white hover:bg-[#08aaa9]"><ChevronLeft className="h-5 w-5" /></button><button aria-label="Banner berikutnya" className="grid h-9 w-9 place-items-center rounded bg-black/40 text-white hover:bg-[#08aaa9]"><ChevronRight className="h-5 w-5" /></button></div>
+        </section>
+
+        <section aria-label="Kategori penyedia game" className="relative mt-5">
+          <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
+            {providers.map((provider, index) => (
+              <Link href="/login" key={provider.name} className={`flex h-[62px] min-w-[112px] shrink-0 flex-col items-center justify-center rounded border px-3 text-center transition sm:min-w-[126px] ${index === 0 ? "border-[#04c9c0] bg-[#082b35] text-white" : "border-white/15 bg-[#071b28] text-slate-300 hover:border-[#04c9c0]/60 hover:text-white"}`}>
+                <span className={`mb-1 text-lg font-black ${index === 0 ? "text-orange-400" : "text-[#13c8c1]"}`}>{provider.icon}</span><span className="text-[10px] font-semibold">{provider.name}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section id="games" className="pb-12 pt-4">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div><div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#16c9c1]"><Flame className="h-4 w-4 text-orange-400" /> Koleksi Game</div><h2 className="text-xl font-black sm:text-2xl">Game Populer</h2></div>
+            <Link href="/login" className="flex items-center gap-1 text-xs font-bold text-[#21c9c2] hover:text-white">Lihat semua <ChevronRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7">
+            {games.map((game, index) => (
+              <Link href="/login" key={`${game.name}-${index}`} className="group overflow-hidden rounded-md border border-white/10 bg-[#111e2a] transition hover:-translate-y-1 hover:border-[#16c9c1]/70 hover:shadow-[0_10px_30px_rgba(0,190,185,0.14)]">
+                <div className="relative aspect-[0.82] overflow-hidden bg-[#132633]">
+                  <img src={game.image} alt={game.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                  {game.tag && <span className="absolute left-2 top-2 rounded-sm bg-[#cf2429] px-2 py-1 text-[9px] font-black tracking-wide text-white">{game.tag}</span>}
+                  <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 to-transparent" />
+                </div>
+                <div className="flex min-h-[48px] items-center gap-2 px-2.5 py-2">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#07141e] text-[9px] font-black text-[#12c8c0]">{game.provider === "PG Soft" ? "PG" : "P"}</span>
+                  <div className="min-w-0"><p className="truncate text-[11px] font-bold text-slate-100">{game.name}</p><p className="truncate text-[9px] text-slate-500">{game.provider}</p></div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
 
-      {/* Hero Section */}
-      <section className="relative py-6 sm:py-12 px-3 sm:px-4 overflow-hidden z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gold/20 via-background to-background z-0" />
-
-        <div className="container mx-auto relative z-10">
-          <div className="text-center max-w-4xl mx-auto mb-6 sm:mb-12">
-            <div className="inline-flex items-center gap-1 sm:gap-2 bg-gradient-to-r from-gold/20 to-transparent border border-gold/30 rounded-full px-2 sm:px-4 py-1 sm:py-1.5 mb-4 sm:mb-6">
-              <Flame className="w-3 h-3 sm:w-4 sm:h-4 text-gold animate-bounce" />
-              <span className="text-[10px] sm:text-xs font-bold text-gold tracking-wider">SITUS GACOR TERPERCAYA #1 INDONESIA</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl md:text-7xl font-black mb-4 sm:mb-6 leading-tight">
-              MENANG <span className="bg-clip-text bg-gradient-to-r from-gold via-yellow-200 to-gold animate-shimmer">JACKPOT</span> HARI INI
-              <br />
-              <span className="text-white text-2xl sm:text-4xl md:text-6xl">PASTI BAYAR LUNAS!</span>
-            </h1>
-
-            <p className="text-sm sm:text-lg text-muted-foreground mb-6 sm:mb-8 text-balance max-w-2xl mx-auto px-2">
-              Nikmati sensasi kemenangan tanpa batas dengan RTP tertinggi 98.9%.
-              Deposit hitungan detik, Withdraw kilat 24 jam nonstop.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-2">
-              <Link href="/login" className="w-full sm:w-auto">
-                <Button size="lg" className="w-full sm:w-auto bg-gradient-to-r from-neon-green to-green-600 text-black font-black text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8 hover:scale-105 transition-transform shadow-[0_0_20px_rgba(72,255,145,0.3)]">
-                  <Zap className="w-4 h-4 sm:w-5 sm:h-5 mr-2 fill-black" />
-                  LOGIN SEKARANG
-                </Button>
-              </Link>
-              <Link href="/login" className="w-full sm:w-auto">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto border-white/20 hover:bg-white/5 h-12 sm:h-14 px-6 sm:px-8 font-bold text-sm sm:text-base">
-                  <Gift className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-gold" />
-                  KLAIM BONUS 100%
-                </Button>
-              </Link>
-            </div>
-          </div>
-
-          {/* Game Grid with "Hot" Badges */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 max-w-5xl mx-auto">
-            {[
-              { name: "Gates of Olympus", provider: "Pragmatic Play", rtp: "99.2%", hot: true, img: "/img/gates.jpeg" },
-              { name: "Mahjong Wins 3", provider: "PG Soft", rtp: "98.8%", hot: true, img: "/img/mahjong-wins.webp" },
-              { name: "Mahjong Ways", provider: "PG Soft", rtp: "97.5%", hot: false, img: "/img/mahjong-ways.webp" },
-              { name: "Poker Win", provider: "Pragmatic Play", rtp: "96.9%", hot: false, img: "/img/pokerwin.webp" },
-            ].map((game, i) => (
-              <Link href="/login" key={i}>
-                <Card className="bg-card border-none overflow-hidden group hover:ring-2 hover:ring-gold transition-all cursor-pointer relative">
-                  <div className="absolute top-1 right-1 sm:top-2 sm:right-2 z-10 flex gap-1">
-                    {game.hot && (
-                      <span className="bg-red-600 text-white text-[8px] sm:text-[10px] font-black px-1.5 sm:px-2 py-0.5 rounded shadow-lg animate-pulse">
-                        HOT
-                      </span>
-                    )}
-                  </div>
-                  <div className="aspect-[3/4] p-2 sm:p-4 flex flex-col justify-end relative" style={{ backgroundImage: `url(${game.img})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors" />
-                    <div className="relative z-10">
-                      <h3 className="font-bold text-white text-sm sm:text-lg leading-tight">{game.name}</h3>
-                      <p className="text-white/60 text-[10px] sm:text-xs mb-1 sm:mb-2">{game.provider}</p>
-                      <div className="flex items-center gap-1">
-                        <div className="w-full bg-black/50 h-1 sm:h-1.5 rounded-full overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-green-500 to-neon-green" style={{ width: game.rtp }} />
-                        </div>
-                        <span className="text-[8px] sm:text-[10px] text-neon-green font-bold">{game.rtp}</span>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features / Benefits */}
-      <section className="py-8 sm:py-16 px-3 sm:px-4 bg-card/30 border-y border-white/5 relative z-10">
-        <div className="container mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 text-center">
-            <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-b from-white/5 to-transparent border border-white/5">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 rounded-full bg-gold/10 flex items-center justify-center">
-                <Smartphone className="w-6 h-6 sm:w-8 sm:h-8 text-gold" />
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-gold mb-1 sm:mb-2">Akses Mudah</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground">Mainkan kapan saja dimana saja melalui Smartphone Android & iOS Anda.</p>
-            </div>
-            <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-b from-white/5 to-transparent border border-white/5">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 rounded-full bg-gold/10 flex items-center justify-center">
-                <Zap className="w-6 h-6 sm:w-8 sm:h-8 text-gold" />
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-gold mb-1 sm:mb-2">Deposit Kilat</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground">Proses deposit otomatis hanya 1 detik. Support Bank & E-Wallet 24 Jam.</p>
-            </div>
-            <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-b from-white/5 to-transparent border border-white/5">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 rounded-full bg-gold/10 flex items-center justify-center">
-                <Start className="w-6 h-6 sm:w-8 sm:h-8 text-gold" />
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-gold mb-1 sm:mb-2">Bonus Melimpah</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground">Bonus New Member 100%, Cashback Mingguan 5%, dan Event Petir zeus.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer / Payment Methods */}
-      <footer className="py-8 sm:py-12 px-3 sm:px-4 bg-black text-center text-muted-foreground text-sm relative z-10">
-        <div className="container mx-auto max-w-4xl">
-          <p className="mb-4 sm:mb-6 font-medium text-white/40 text-xs sm:text-sm">METODE PEMBAYARAN TERLENGKAP</p>
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-4 mb-8 sm:mb-12 opacity-70 grayscale hover:grayscale-0 transition-all">
-            {/* Bank & E-Wallet Logos */}
-            {[
-              { name: "BCA", src: "/img/bca.png" },
-              { name: "Mandiri", src: "/img/mandiri.png" },
-              { name: "BRI", src: "/img/bri.png" },
-              { name: "BNI", src: "/img/bni.png" },
-              { name: "DANA", src: "/img/DANA.webp" },
-              { name: "OVO", src: "/img/OVO.webp" },
-              { name: "SeaBank", src: "/img/seabank.png" },
-              { name: "QRIS", src: "/img/QR.webp" },
-            ].map((payment) => (
-              <div key={payment.name} className="bg-white px-2 sm:px-3 py-1.5 sm:py-2 rounded flex items-center justify-center h-8 sm:h-10 w-14 sm:w-20">
-                <img
-                  src={payment.src}
-                  alt={payment.name}
-                  className="max-h-4 sm:max-h-6 max-w-full object-contain"
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="space-y-3 sm:space-y-4">
-            <p className="text-[10px] sm:text-xs">
-              Copyright © 2024 JACKPOT777. All rights reserved.
-              <br />
-              Situs ini telah memiliki lisensi resmi dari PAGCOR dan BMM Testlabs.
-            </p>
-            <div className="flex flex-wrap justify-center gap-2 sm:gap-4 text-[10px] sm:text-xs">
-              <Link href="#" className="hover:text-gold">Hubungi Kami</Link>
-              <Link href="#" className="hover:text-gold">Syarat & Ketentuan</Link>
-              <Link href="#" className="hover:text-gold">Kebijakan Privasi</Link>
-            </div>
-          </div>
+      <footer className="border-t border-white/10 bg-[#061923]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-5 py-7 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <div><p className="font-black tracking-wide text-[#15c3be]">JACKPOT777 <span className="font-normal text-slate-500">· Simulasi Edukasi KKN</span></p><p className="mt-1">Permainan dan saldo pada situs ini bersifat virtual.</p></div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><Link href="/data-risk" className="hover:text-white">Risiko Data Pribadi</Link><Link href="/login" className="hover:text-white">Masuk Simulasi</Link><span className="flex items-center gap-1"><CircleHelp className="h-3.5 w-3.5" /> Bantuan edukasi</span></div>
         </div>
       </footer>
 
-      {/* Floating Live Chat */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
-        <Button className="h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-green-500 hover:bg-green-600 shadow-lg shadow-green-500/20 flex flex-col items-center justify-center p-0 animate-bounce">
-          <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-          <span className="text-[7px] sm:text-[8px] font-bold text-white leading-none">CHAT</span>
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-function Start(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-    </svg>
+      <Link href="/data-risk" aria-label="Baca informasi edukasi" className="fixed bottom-4 right-4 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#08aaa9] text-[#06202a] shadow-lg shadow-cyan-950/40 transition hover:scale-105"><MessageCircle className="h-5 w-5" /></Link>
+    </main>
   )
 }

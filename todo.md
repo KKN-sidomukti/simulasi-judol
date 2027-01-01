@@ -1,2 +1,2 @@
--ubah tampilan sesuai referensi.png
--fix slider bagian admin
+- [x] Ubah tampilan sesuai referensi.png
+- [x] Fix slider bagian admin

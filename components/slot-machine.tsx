@@ -187,7 +187,7 @@ export function SlotMachine({
   }
 
   const cascadeSymbols = async (currentGrid: Cell[][], clusters: Map<string, Set<string>>): Promise<Cell[][]> => {
-    const newGrid = currentGrid.map(row => row.map(cell => ({ ...cell, isWinning: false, isFalling: false, isNew: false })))
+    const newGrid: Cell[][] = currentGrid.map(row => row.map(cell => ({ ...cell, isWinning: false, isFalling: false, isNew: false })))
 
     // Mark winning positions
     clusters.forEach(positions => {
